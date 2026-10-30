@@ -28,6 +28,7 @@ final class MeetingStore: ObservableObject {
         guard !started else { return }
         started = true
         Notifier.shared.setup()
+        LoginItem.shared.enableAutomatically()
         // Option+Command+J joins the current or next meeting.
         HotKey.register(keyCode: Int(kVK_ANSI_J), modifiers: cmdKey | optionKey) { [weak self] in self?.joinNext() }
         pathMonitor.pathUpdateHandler = { [weak self] path in

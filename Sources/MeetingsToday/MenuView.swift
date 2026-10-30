@@ -10,7 +10,6 @@ private let headerFormat: DateFormatter = {
 
 struct MenuView: View {
     @ObservedObject var store: MeetingStore
-    @ObservedObject private var login = LoginItem.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -58,11 +57,6 @@ struct MenuView: View {
             Text("Last updated: \(store.lastUpdated.map { timeFormat.string(from: $0) } ?? "never")")
                 .font(.caption2).foregroundStyle(.secondary)
                 .padding(.horizontal, 14).padding(.vertical, 2)
-            Toggle("Start at login", isOn: Binding(get: { login.enabled }, set: { login.set($0) }))
-                .toggleStyle(.checkbox).padding(.horizontal, 14).padding(.vertical, 2)
-            if let note = login.note {
-                Text(note).font(.caption2).foregroundStyle(.orange).padding(.horizontal, 14)
-            }
             Text("Join current/next meeting: ⌥⌘J").font(.caption2).foregroundStyle(.secondary)
                 .padding(.horizontal, 14).padding(.vertical, 2)
             ActionRow(title: "Quit") { NSApplication.shared.terminate(nil) }
