@@ -1,0 +1,40 @@
+# macOS system clutter
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Build output (recreated any time by ./build.sh)
+.build/
+build/
+DerivedData/
+*.app
+*.dSYM/
+*.o
+*.swiftmodule
+
+# Xcode personal settings and caches
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+.swiftpm/
+
+# Secrets and credentials (this project has none; this keeps it that way)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.mobileprovision
+credentials.json
+client_secret*.json
+token.json
+*.token
+secrets.*
+
+# Local test output and editor files
+*.log
+*.png
+.idea/
+.vscode/

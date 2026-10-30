@@ -1,0 +1,57 @@
+import Foundation
+
+enum LinkKind {
+    case meet, zoom, other, event
+
+    var hint: String {
+        switch self {
+        case .meet: return "Meet"
+        case .zoom: return "Zoom"
+        case .other: return "Link"
+        case .event: return "Event"
+        }
+    }
+}
+
+struct Meeting: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let start: Date
+    let end: Date
+    let allDay: Bool
+    let videoLink: URL?
+    let eventLink: URL?
+    let attendeeEmails: [String]
+    let description: String
+    /// True when at least one attendee is outside my own email domain (a customer call).
+    let isExternal: Bool
+
+    var kind: LinkKind {
+        guard let host = videoLink?.host?.lowercased() else { return .event }
+        if host.hasSuffix("meet.google.com") { return .meet }
+        if host.hasSuffix("zoom.us") || host.hasSuffix("zoom.com") { return .zoom }
+        return .other
+    }
+
+    /// What clicking this meeting opens: the video link if there is one, else the event page.
+    var target: URL? { videoLink ?? eventLink }
+}
+
+/// The raw shape Claude returns for each event.
+struct RawEvent: Decodable {
+    let id: String?
+    let title: String?
+    let start: String
+    let end: String?
+    let allDay: Bool?
+    let declined: Bool?
+    let videoLink: String?
+    let htmlLink: String?
+    let attendeeEmails: [String]?
+    let description: String?
+}
+
+struct RawCalendar: Decodable {
+    let myEmail: String?
+    let events: [RawEvent]
+}
