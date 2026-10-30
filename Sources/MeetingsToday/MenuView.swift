@@ -57,8 +57,6 @@ struct MenuView: View {
             Text("Last updated: \(store.lastUpdated.map { timeFormat.string(from: $0) } ?? "never")")
                 .font(.caption2).foregroundStyle(.secondary)
                 .padding(.horizontal, 14).padding(.vertical, 2)
-            Text("Join current/next meeting: ⌥⌘J").font(.caption2).foregroundStyle(.secondary)
-                .padding(.horizontal, 14).padding(.vertical, 2)
             ActionRow(title: "Quit") { NSApplication.shared.terminate(nil) }
         }
         .padding(.vertical, 8)
