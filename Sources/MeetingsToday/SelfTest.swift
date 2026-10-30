@@ -47,11 +47,6 @@ enum SelfTest {
                 let dest = MeetingStore.destination(for: m)?.absoluteString.prefix(70) ?? "-"
                 print("\(when)\t[\(m.kind.hint)]\t\(m.isExternal ? "customer" : "internal")\t\(store.hasEnded(m) ? "ended" : "upcoming")\t\(m.title)\t→ \(dest)")
             }
-            if CommandLine.arguments.contains("--prep"), let m = store.nextMeeting {
-                store.prepMe(m)
-                while store.prep[m.id] == .loading || store.prep[m.id] == nil { try? await Task.sleep(nanoseconds: 300_000_000) }
-                print("Prep for \(m.title):\n\(store.prep[m.id]!)")
-            }
             if let i = CommandLine.arguments.firstIndex(of: "--snapshot"), i + 1 < CommandLine.arguments.count {
                 let view = MenuView(store: store).background(Color(nsColor: .windowBackgroundColor)).environment(\.colorScheme, .dark)
                 let r = ImageRenderer(content: view)

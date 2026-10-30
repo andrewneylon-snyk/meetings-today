@@ -14,9 +14,6 @@ final class MeetingStore: ObservableObject {
     @Published private(set) var status: Status = .idle
     @Published private(set) var lastUpdated: Date?
 
-    enum PrepState: Equatable { case loading, done(String), failed(String) }
-    @Published private(set) var prep: [String: PrepState] = [:]
-
     private let pathMonitor = NWPathMonitor()
     private var online = true
     private var started = false
@@ -139,23 +136,6 @@ final class MeetingStore: ObservableObject {
 
     static func duration(_ mins: Int) -> String {
         mins < 60 ? "\(mins)m" : (mins % 60 == 0 ? "\(mins / 60)h" : "\(mins / 60)h \(mins % 60)m")
-    }
-
-    // MARK: Prep me
-
-    /// Asks Claude (with all tools switched off) for a 3-bullet summary of the meeting.
-    func prepMe(_ m: Meeting) {
-        if prep[m.id] == .loading { return }
-        prep[m.id] = .loading
-        Task {
-            do {
-                prep[m.id] = .done(try await CalendarService.prepSummary(for: m))
-            } catch let e as CalendarError {
-                prep[m.id] = .failed(e.message)
-            } catch {
-                prep[m.id] = .failed("Couldn't prepare a summary. Try again.")
-            }
-        }
     }
 
     /// Opens the meeting happening now, or the next one today.
