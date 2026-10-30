@@ -32,11 +32,6 @@ struct MenuView: View {
 
             ForEach(store.timedToday) { m in MeetingRow(meeting: m) }
 
-            if store.nextMeeting == nil && store.lastUpdated != nil {
-                Text("No more meetings today 🎉")
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-            }
-
             if store.lastUpdated != nil {
                 Divider().padding(.vertical, 4)
                 Text("Tomorrow · \(headerFormat.string(from: store.tomorrowDate))")
