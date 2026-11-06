@@ -116,7 +116,7 @@ struct CalendarService {
         {"myEmail": "<my own email address>", "events": [ ... ]}. \
         Each event: {"id","title","start" (ISO 8601 with offset, or YYYY-MM-DD if all-day),"end" (same format),\
         "allDay" (bool),"declined" (true only if MY own response is declined),\
-        "videoLink" (a Google Meet or Zoom URL taken from the conference data, location or description; else null),\
+        "videoLink" (the video-call URL — Google Meet, Zoom, Microsoft Teams, Webex or similar — taken from the conference data, location or the FULL description; else null),\
         "htmlLink" (link to the event in Google Calendar),"attendeeEmails" (array of strings),\
         "description" (first 1200 characters, plain text, or "")}.
         """
@@ -148,7 +148,7 @@ struct CalendarService {
             let people = emails.filter { !$0.hasSuffix("calendar.google.com") }
             let external = myDomain.map { d in people.contains { $0.split(separator: "@").last.map(String.init) != d } } ?? false
             let desc = e.description ?? ""
-            let link = validURL(e.videoLink) ?? findVideoLink(in: desc)
+            let link = validURL(e.videoLink) ?? findVideoLink(in: desc + " " + (e.title ?? ""))
             meetings.append(Meeting(
                 id: e.id ?? UUID().uuidString, title: (e.title?.isEmpty == false ? e.title! : "(No title)"),
                 start: start, end: end, allDay: allDay, videoLink: link, eventLink: validURL(e.htmlLink),
@@ -163,7 +163,7 @@ struct CalendarService {
     }
 
     private static func findVideoLink(in text: String) -> URL? {
-        let pattern = #"https://([\w.-]*zoom\.(us|com)/[^\s<>"')]+|meet\.google\.com/[^\s<>"')]+)"#
+        let pattern = #"https://([\w.-]*zoom\.(us|com)/[^\s<>"')]+|meet\.google\.com/[^\s<>"')]+|teams\.(microsoft|live)\.com/[^\s<>"')]+|[\w.-]*webex\.com/[^\s<>"')]+)"#
         guard let r = text.range(of: pattern, options: .regularExpression) else { return nil }
         return URL(string: String(text[r]))
     }
