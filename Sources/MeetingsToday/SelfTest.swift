@@ -48,7 +48,7 @@ enum SelfTest {
                 print("\(when)\t[\(m.kind.hint)]\t\(m.isExternal ? "customer" : "internal")\t\(store.hasEnded(m) ? "ended" : "upcoming")\t\(m.title)\t→ \(dest)")
             }
             if let i = CommandLine.arguments.firstIndex(of: "--snapshot"), i + 1 < CommandLine.arguments.count {
-                let view = MenuView(store: store).background(Color(nsColor: .windowBackgroundColor)).environment(\.colorScheme, .dark)
+                let view = MenuView(store: store, glass: false)
                 let r = ImageRenderer(content: view)
                 r.scale = 2
                 if let img = r.nsImage, let tiff = img.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {

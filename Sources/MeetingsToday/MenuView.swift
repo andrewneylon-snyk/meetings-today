@@ -8,14 +8,31 @@ private let headerFormat: DateFormatter = {
     let f = DateFormatter(); f.dateFormat = "EEE MMM d"; return f
 }()
 
+private let logoImage: NSImage? = Bundle.main.url(forResource: "logo-snyk-white", withExtension: "png").flatMap { NSImage(contentsOf: $0) }
+
+/// Shared greys: everything in the menu is white at different strengths.
+enum Tone {
+    static let normal = Color.white.opacity(0.72)
+    static let ended = Color.white.opacity(0.3)
+    static let hover = Color.white.opacity(0.12)
+}
+
 struct MenuView: View {
     @ObservedObject var store: MeetingStore
+    /// The see-through dark glass. Turned off only for the offscreen test picture.
+    var glass = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Today · \(headerFormat.string(from: store.now))")
-                .font(.headline)
-                .padding(.horizontal, 10).padding(.bottom, 4)
+            HStack {
+                Text("Today · \(headerFormat.string(from: store.now))")
+                    .font(.headline)
+                Spacer()
+                if let logo = logoImage {
+                    Image(nsImage: logo).resizable().scaledToFit().frame(height: 26)
+                }
+            }
+            .padding(.horizontal, 10).padding(.bottom, 4)
 
             if case .error(let message) = store.status {
                 Text(message)
@@ -51,9 +68,12 @@ struct MenuView: View {
             ActionRow(title: store.status == .loading ? "Refreshing…" : "Refresh") { store.refresh() }
             ActionRow(title: "Quit") { NSApplication.shared.terminate(nil) }
         }
-        .foregroundStyle(Color.secondary)
+        .foregroundStyle(Tone.normal)
         .padding(.vertical, 8)
         .frame(width: 360)
+        .background(glass ? AnyView(DarkGlass()) : AnyView(Color(white: 0.16)))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -77,7 +97,7 @@ struct MeetingRow: View {
 
     var body: some View {
         // Ended meetings are a darker grey; the dot always matches the text.
-        let tone = store.hasEnded(meeting) ? Color(nsColor: .tertiaryLabelColor) : Color.secondary
+        let tone = store.hasEnded(meeting) ? Tone.ended : Tone.normal
         RowButton(action: { dismissPopover(); MeetingStore.shared.open(meeting) }) {
             HStack(spacing: 8) {
                 Circle().frame(width: 8, height: 8)
@@ -96,7 +116,7 @@ struct Hint: View {
     var body: some View {
         Text(text).font(.caption2)
             .padding(.horizontal, 6).padding(.vertical, 1)
-            .background(Capsule().fill(Color.gray.opacity(0.15)))
+            .background(Capsule().fill(Color.white.opacity(0.1)))
     }
 }
 
@@ -119,7 +139,7 @@ struct RowButton<Content: View>: View {
             content()
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 5).fill(hover.isOver ? Color.accentColor.opacity(0.25) : .clear))
+                .background(RoundedRectangle(cornerRadius: 5).fill(hover.isOver ? Tone.hover : .clear))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -136,4 +156,29 @@ func dismissPopover() {
 /// Remembers whether the mouse is over a row.
 final class HoverState: ObservableObject {
     @Published var isOver = false
+}
+
+
+/// Dark, see-through frosted background. Also keeps the window dark even when the Mac is in light mode.
+struct DarkGlass: NSViewRepresentable {
+    final class GlassView: NSVisualEffectView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let w = window else { return }
+            w.appearance = NSAppearance(named: .darkAqua)
+            w.isOpaque = false
+            w.backgroundColor = .clear
+        }
+    }
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let v = GlassView()
+        v.material = .hudWindow
+        v.blendingMode = .behindWindow
+        v.state = .active
+        v.appearance = NSAppearance(named: .darkAqua)
+        return v
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
