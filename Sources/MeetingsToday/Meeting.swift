@@ -1,12 +1,14 @@
 import Foundation
 
 enum LinkKind {
-    case meet, zoom, other, event
+    case meet, zoom, teams, webex, other, event
 
     var hint: String {
         switch self {
         case .meet: return "Meet"
         case .zoom: return "Zoom"
+        case .teams: return "Teams"
+        case .webex: return "Webex"
         case .other: return "Link"
         case .event: return "Event"
         }
@@ -30,6 +32,8 @@ struct Meeting: Identifiable, Equatable {
         guard let host = videoLink?.host?.lowercased() else { return .event }
         if host.hasSuffix("meet.google.com") { return .meet }
         if host.hasSuffix("zoom.us") || host.hasSuffix("zoom.com") { return .zoom }
+        if host.hasSuffix("teams.microsoft.com") || host.hasSuffix("teams.live.com") || host.hasSuffix("teams.microsoft.us") { return .teams }
+        if host.hasSuffix("webex.com") { return .webex }
         return .other
     }
 
