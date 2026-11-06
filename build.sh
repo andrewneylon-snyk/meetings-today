@@ -25,9 +25,17 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true
 echo "Built $APP"
-# Install a copy in ~/Applications (a stable place, needed for "Start at login")
-mkdir -p "$HOME/Applications"
+# Install: replace the copy in /Applications if you keep it there, otherwise use ~/Applications
+# (a stable place, needed for "Start at login")
+if [ -d "/Applications/Meetings Today.app" ]; then
+  DEST="/Applications/Meetings Today.app"
+else
+  mkdir -p "$HOME/Applications"
+  DEST="$HOME/Applications/MeetingsToday.app"
+fi
 pkill -x MeetingsToday 2>/dev/null || true
-rm -rf "$HOME/Applications/MeetingsToday.app"
-cp -R "$APP" "$HOME/Applications/MeetingsToday.app"
-echo "Installed ~/Applications/MeetingsToday.app"
+sleep 1
+rm -rf "$DEST"
+cp -R "$APP" "$DEST"
+echo "Installed $DEST"
+open "$DEST"
