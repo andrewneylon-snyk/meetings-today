@@ -28,10 +28,11 @@ final class LoginItem: ObservableObject {
     @Published private(set) var enabled = SMAppService.mainApp.status == .enabled
     @Published private(set) var note: String?
 
-    /// Always starts at login. Only done from the installed copy in ~/Applications, so test builds never register.
+    /// Always starts at login. Only done from an installed copy (in /Applications or ~/Applications), so test builds never register.
     /// To turn it off: System Settings › General › Login Items.
     func enableAutomatically() {
-        guard Bundle.main.bundlePath.hasPrefix(NSHomeDirectory() + "/Applications"), !enabled else { return }
+        let path = Bundle.main.bundlePath
+        guard path.hasPrefix(NSHomeDirectory() + "/Applications") || path.hasPrefix("/Applications"), !enabled else { return }
         set(true)
     }
 

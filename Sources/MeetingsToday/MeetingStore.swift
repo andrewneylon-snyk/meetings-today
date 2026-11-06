@@ -69,6 +69,7 @@ final class MeetingStore: ObservableObject {
         case "empty": return []
         case "demo": return Self.demoMeetings()
         case "error": throw CalendarError.notSignedIn
+        case "expired": throw CalendarError.signInExpired
         case "offline": throw CalendarError.offline
         default:
             if !online { throw CalendarError.offline }

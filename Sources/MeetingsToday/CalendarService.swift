@@ -4,6 +4,7 @@ enum CalendarError: Error {
     case claudeMissing
     case offline
     case notSignedIn
+    case signInExpired
     case badResponse
     case timedOut
 
@@ -14,6 +15,8 @@ enum CalendarError: Error {
             return "Can't find Claude on this Mac. Install Claude Code, then click Refresh."
         case .offline:
             return "No internet connection. Will retry automatically."
+        case .signInExpired:
+            return "Claude's sign-in expired. Open Terminal, run: claude  then type /login. Then click Refresh."
         case .notSignedIn:
             return "Couldn't reach Google Calendar. Open Claude, sign in, connect Google Calendar, then click Refresh."
         case .badResponse:
@@ -87,7 +90,11 @@ struct CalendarService {
         guard let start = data.firstIndex(of: UInt8(ascii: "{")),
               let obj = try? JSONSerialization.jsonObject(with: data[start...]) as? [String: Any],
               let result = obj["result"] as? String else { throw CalendarError.badResponse }
-        if (obj["is_error"] as? Bool) == true { throw CalendarError.notSignedIn }
+        if (obj["is_error"] as? Bool) == true {
+            let lower = result.lowercased()
+            let authProblem = ["authenticate", "oauth", "log in", "login", "expired", "unauthorized"].contains { lower.contains($0) }
+            throw authProblem ? CalendarError.signInExpired : CalendarError.notSignedIn
+        }
         return result
     }
 
