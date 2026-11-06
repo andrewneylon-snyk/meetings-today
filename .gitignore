@@ -36,5 +36,6 @@ secrets.*
 # Local test output and editor files
 *.log
 *.png
+!Resources/*.png
 .idea/
 .vscode/
