@@ -148,7 +148,36 @@ final class MeetingStore: ObservableObject {
 
     func open(_ m: Meeting) {
         guard let url = Self.destination(for: m) else { return }
-        NSWorkspace.shared.open(url)
+        Self.launch(url)
+    }
+
+    /// Opens a meeting link in its desktop app (Zoom, Teams, Meet, Webex) when installed; otherwise in the browser.
+    static func launch(_ url: URL) {
+        let ws = NSWorkspace.shared
+        let host = (url.host ?? "").lowercased()
+        var appURL: URL?
+        var target = url
+        if host.hasSuffix("teams.microsoft.com") || host.hasSuffix("teams.live.com") {
+            appURL = ["com.microsoft.teams2", "com.microsoft.teams"].compactMap { ws.urlForApplication(withBundleIdentifier: $0) }.first
+            if appURL != nil, var c = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+                c.scheme = "msteams"
+                if let t = c.url { target = t }
+            }
+        } else if host == "meet.google.com" {
+            let home = NSHomeDirectory()
+            appURL = ["/Applications/Google Meet.app", "\(home)/Applications/Chrome Apps.localized/Google Meet.app", "\(home)/Applications/Google Meet.app"]
+                .first { FileManager.default.fileExists(atPath: $0) }.map { URL(fileURLWithPath: $0) }
+        } else if host.hasSuffix("webex.com") {
+            appURL = ws.urlForApplication(withBundleIdentifier: "Cisco-Systems.Spark")
+        }
+        if let app = appURL {
+            let cfg = NSWorkspace.OpenConfiguration()
+            ws.open([target], withApplicationAt: app, configuration: cfg) { _, error in
+                if error != nil { ws.open(url) }   // app couldn't take it: fall back to the browser
+            }
+        } else {
+            ws.open(target)
+        }
     }
 
     /// Zoom links go straight to the Zoom app when it's installed; everything else opens in the default browser.
