@@ -53,7 +53,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler done: @escaping () -> Void) {
         if let s = response.notification.request.content.userInfo["url"] as? String, let url = URL(string: s) {
-            NSWorkspace.shared.open(url)
+            DispatchQueue.main.async { MeetingStore.launch(url) }
         }
         done()
     }
