@@ -36,7 +36,7 @@ enum SelfTest {
             while store.status == .idle || store.status == .loading { try? await Task.sleep(nanoseconds: 300_000_000) }
 
             let f = DateFormatter(); f.dateFormat = "h:mm a"
-            print("Tomorrow: \(store.tomorrowFirstThree.map(\.title))")
+            print("Tomorrow: \(store.tomorrowMeetings.map(\.title))")
             print("Shortcut registration code (0 = OK): \(HotKey.register(keyCode: 38, modifiers: 0x900) {})")
             print("Join-next would open: \(store.nextMeeting.flatMap { MeetingStore.destination(for: $0)?.absoluteString.prefix(60) } ?? "nothing")")
             print("Start at login currently: \(LoginItem.shared.enabled)")
