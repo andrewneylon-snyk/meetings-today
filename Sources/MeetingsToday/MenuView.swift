@@ -86,7 +86,7 @@ struct AllDayRow: View {
                 Text("All day").frame(width: 84, alignment: .leading)
                 Text(meeting.title).lineLimit(1)
                 Spacer(minLength: 4)
-                Hint(text: "Event")
+                ServiceLogo(kind: .event)
             }
         }
     }
@@ -105,19 +105,26 @@ struct MeetingRow: View {
                 Text(timeFormat.string(from: meeting.start)).monospacedDigit().lineLimit(1).frame(width: 68, alignment: .leading)
                 Text(meeting.title).lineLimit(1)
                 Spacer(minLength: 4)
-                Hint(text: meeting.kind.hint)
+                ServiceLogo(kind: meeting.kind, dimmed: store.hasEnded(meeting))
             }
             .foregroundStyle(tone)
         }
     }
 }
 
-struct Hint: View {
-    let text: String
+/// The meeting service's logo in full color (dimmed once the meeting has ended).
+struct ServiceLogo: View {
+    let kind: LinkKind
+    var dimmed = false
     var body: some View {
-        Text(text).font(.caption2)
-            .padding(.horizontal, 6).padding(.vertical, 1)
-            .background(Capsule().fill(Color.white.opacity(0.1)))
+        if let img = Bundle.main.url(forResource: "svc-\(kind.logoName)", withExtension: "png").flatMap({ NSImage(contentsOf: $0) }) {
+            Image(nsImage: img).resizable().scaledToFit()
+                .frame(width: 20, height: 20)
+                .opacity(dimmed ? 0.4 : 1)
+                .help(kind.hint)
+        } else {
+            Text(kind.hint).font(.caption2)   // fallback if the image is missing
+        }
     }
 }
 

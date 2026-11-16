@@ -3,6 +3,18 @@ import Foundation
 enum LinkKind {
     case meet, zoom, teams, webex, other, event
 
+    /// Name of the bundled logo image (Resources/svc-<name>.png).
+    var logoName: String {
+        switch self {
+        case .meet: return "meet"
+        case .zoom: return "zoom"
+        case .teams: return "teams"
+        case .webex: return "webex"
+        case .other: return "link"
+        case .event: return "event"
+        }
+    }
+
     var hint: String {
         switch self {
         case .meet: return "Meet"
