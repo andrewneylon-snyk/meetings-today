@@ -7,7 +7,7 @@ BIN="$(swift build -c release --show-bin-path)/MeetingsToday"
 APP="build/MeetingsToday.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp Resources/AppIcon.icns Resources/logo-snyk-white.png "$APP/Contents/Resources/"
+cp Resources/AppIcon.icns Resources/logo-snyk-white.png Resources/svc-*.png "$APP/Contents/Resources/"
 cp "$BIN" "$APP/Contents/MacOS/MeetingsToday"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
