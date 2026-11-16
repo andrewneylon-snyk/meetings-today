@@ -116,12 +116,12 @@ struct CalendarService {
         {"myEmail": "<my own email address>", "events": [ ... ]}. \
         Each event: {"id","title","start" (ISO 8601 with offset, or YYYY-MM-DD if all-day),"end" (same format),\
         "allDay" (bool),"declined" (true only if MY own response is declined),\
-        "videoLink" (the video-call URL — Google Meet, Zoom, Microsoft Teams, Webex or similar — taken from the conference data, location or the FULL description; else null),\
-        "htmlLink" (link to the event in Google Calendar),"attendeeEmails" (array of strings),\
+        "videoLink" (the video-call URL — Google Meet, Zoom, Microsoft Teams, Webex or similar. Check IN THIS ORDER: conferenceData (conferenceUrl, or the entryPoints item whose type is video, its uri), then hangoutLink, then location, then the FULL description. Many events keep their Meet link ONLY in conferenceData with nothing in the description, so never answer null for an event that has conferenceData or hangoutLink; use null only when none of these hold a link),\
+        "conferenceUrl" (copy conferenceData.conferenceUrl or the video entry point uri EXACTLY as the tool returned it, else null),"hangoutLink" (copy as returned, else null),"location" (copy as returned, else null),"htmlLink" (link to the event in Google Calendar),"attendeeEmails" (array of strings),\
         "description" (first 1200 characters, plain text, or "")}.
         """
 
-        let args = ["-p", prompt, "--model", "haiku", "--output-format", "json", "--max-turns", "8",
+        let args = ["-p", prompt, "--model", "sonnet", "--output-format", "json", "--max-turns", "8",
                     "--no-session-persistence",
                     "--allowedTools", allowed.joined(separator: ","),
                     "--disallowedTools", blocked.joined(separator: ",")]
@@ -148,7 +148,8 @@ struct CalendarService {
             let people = emails.filter { !$0.hasSuffix("calendar.google.com") }
             let external = myDomain.map { d in people.contains { $0.split(separator: "@").last.map(String.init) != d } } ?? false
             let desc = e.description ?? ""
-            let link = validURL(e.videoLink) ?? findVideoLink(in: desc + " " + (e.title ?? ""))
+            let link = validURL(e.videoLink) ?? validURL(e.conferenceUrl) ?? validURL(e.hangoutLink)
+                ?? findVideoLink(in: (e.location ?? "") + " " + desc + " " + (e.title ?? ""))
             meetings.append(Meeting(
                 id: e.id ?? UUID().uuidString, title: (e.title?.isEmpty == false ? e.title! : "(No title)"),
                 start: start, end: end, allDay: allDay, videoLink: link, eventLink: validURL(e.htmlLink),
