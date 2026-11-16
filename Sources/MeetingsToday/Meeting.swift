@@ -62,6 +62,7 @@ struct RawEvent: Decodable {
     let allDay: Bool?
     let declined: Bool?
     let videoLink: String?
+    let eventType: String?
     let conferenceUrl: String?
     let hangoutLink: String?
     let location: String?
