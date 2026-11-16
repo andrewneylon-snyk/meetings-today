@@ -101,21 +101,31 @@ struct CalendarService {
     // MARK: Fetching meetings
 
     /// Fetches meetings from midnight today to midnight the day after tomorrow (today + tomorrow).
+    /// One day at a time, in parallel: smaller requests are far less likely to drop events than one big one.
     static func fetchMeetings(now: Date = Date()) async throws -> [Meeting] {
         let cal = Calendar.current
-        let from = cal.startOfDay(for: now)
-        let to = cal.date(byAdding: .day, value: 2, to: from)!
+        let day0 = cal.startOfDay(for: now)
+        let day1 = cal.date(byAdding: .day, value: 1, to: day0)!
+        let day2 = cal.date(byAdding: .day, value: 2, to: day0)!
+        async let today = fetchRange(from: day0, to: day1, now: now)
+        async let tomorrow = fetchRange(from: day1, to: day2, now: now)
+        let all = try await today + tomorrow
+        var seen = Set<String>()
+        return all.filter { seen.insert($0.id).inserted }
+    }
+
+    private static func fetchRange(from: Date, to: Date, now: Date) async throws -> [Meeting] {
         let iso = ISO8601DateFormatter()
         iso.timeZone = .current
         iso.formatOptions = [.withInternetDateTime]
 
         let prompt = """
         Fetch my Google Calendar events from \(iso.string(from: from)) to \(iso.string(from: to)) from my primary calendar, \
-        using only the read-only calendar tools. Include every event, even declined ones. \
+        using only the read-only calendar tools. When you call list_events, pass eventType = [\"DEFAULT\",\"OUT_OF_OFFICE\",\"FOCUS_TIME\",\"FROM_GMAIL\",\"WORKING_LOCATION\"] — by default the tool leaves out working-location events such as \"Home\" or \"Office\", and I want those too. Include EVERY event the calendar returns for that window — all-day events, short ones, declined ones — and never skip or merge any. \
         Reply with ONLY a JSON object (no prose, no code fences) shaped like \
         {"myEmail": "<my own email address>", "events": [ ... ]}. \
         Each event: {"id","title","start" (ISO 8601 with offset, or YYYY-MM-DD if all-day),"end" (same format),\
-        "allDay" (bool),"declined" (true only if MY own response is declined),\
+        "allDay" (bool),"declined" (true exactly when the attendee entry marked self=true, or my own email, has responseStatus "declined"; check it for every single event),\
         "videoLink" (the video-call URL — Google Meet, Zoom, Microsoft Teams, Webex or similar. Check IN THIS ORDER: conferenceData (conferenceUrl, or the entryPoints item whose type is video, its uri), then hangoutLink, then location, then the FULL description. Many events keep their Meet link ONLY in conferenceData with nothing in the description, so never answer null for an event that has conferenceData or hangoutLink; use null only when none of these hold a link),\
         "conferenceUrl" (copy conferenceData.conferenceUrl or the video entry point uri EXACTLY as the tool returned it, else null),"hangoutLink" (copy as returned, else null),"location" (copy as returned, else null),"htmlLink" (link to the event in Google Calendar),"attendeeEmails" (array of strings),\
         "description" (first 1200 characters, plain text, or "")}.
