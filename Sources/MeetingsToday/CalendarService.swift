@@ -121,13 +121,13 @@ struct CalendarService {
 
         let prompt = """
         Fetch my Google Calendar events from \(iso.string(from: from)) to \(iso.string(from: to)) from my primary calendar, \
-        using only the read-only calendar tools. When you call list_events, pass eventType = [\"DEFAULT\",\"OUT_OF_OFFICE\",\"FOCUS_TIME\",\"FROM_GMAIL\",\"WORKING_LOCATION\"] — by default the tool leaves out working-location events such as \"Home\" or \"Office\", and I want those too. Include EVERY event the calendar returns for that window — all-day events, short ones, declined ones — and never skip or merge any. \
+        using only the read-only calendar tools. Include EVERY event the calendar returns for that window — all-day events, short ones, declined ones — and never skip or merge any. \
         Reply with ONLY a JSON object (no prose, no code fences) shaped like \
         {"myEmail": "<my own email address>", "events": [ ... ]}. \
         Each event: {"id","title","start" (ISO 8601 with offset, or YYYY-MM-DD if all-day),"end" (same format),\
         "allDay" (bool),"declined" (true exactly when the attendee entry marked self=true, or my own email, has responseStatus "declined"; check it for every single event),\
         "videoLink" (the video-call URL — Google Meet, Zoom, Microsoft Teams, Webex or similar. Check IN THIS ORDER: conferenceData (conferenceUrl, or the entryPoints item whose type is video, its uri), then hangoutLink, then location, then the FULL description. Many events keep their Meet link ONLY in conferenceData with nothing in the description, so never answer null for an event that has conferenceData or hangoutLink; use null only when none of these hold a link),\
-        "conferenceUrl" (copy conferenceData.conferenceUrl or the video entry point uri EXACTLY as the tool returned it, else null),"hangoutLink" (copy as returned, else null),"location" (copy as returned, else null),"htmlLink" (link to the event in Google Calendar),"attendeeEmails" (array of strings),\
+        "eventType" (copy the event's eventType as returned, else null),"conferenceUrl" (copy conferenceData.conferenceUrl or the video entry point uri EXACTLY as the tool returned it, else null),"hangoutLink" (copy as returned, else null),"location" (copy as returned, else null),"htmlLink" (link to the event in Google Calendar),"attendeeEmails" (array of strings),\
         "description" (first 1200 characters, plain text, or "")}.
         """
 
@@ -151,6 +151,9 @@ struct CalendarService {
         var meetings: [Meeting] = []
         for e in raw.events {
             if e.declined == true { continue }
+            // Working-location events ("Home", "Office") are hidden on purpose; other all-day events still show.
+            if e.eventType?.uppercased() == "WORKING_LOCATION" { continue }
+            if (e.allDay ?? !e.start.contains("T")), e.title?.trimmingCharacters(in: .whitespaces).lowercased() == "home" { continue }
             let allDay = e.allDay ?? !e.start.contains("T")
             guard let start = parseDate(e.start, allDay: allDay) else { continue }
             let end = e.end.flatMap { parseDate($0, allDay: allDay) } ?? start.addingTimeInterval(allDay ? 86400 : 1800)
