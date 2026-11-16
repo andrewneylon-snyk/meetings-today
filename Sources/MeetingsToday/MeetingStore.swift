@@ -109,12 +109,12 @@ final class MeetingStore: ObservableObject {
     var tomorrowDate: Date { cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now))! }
 
     /// Tomorrow's first 3 meetings (all-day events first).
-    var tomorrowFirstThree: [Meeting] {
+    var tomorrowMeetings: [Meeting] {
         let day = tomorrowDate
         let next = cal.date(byAdding: .day, value: 1, to: day)!
         let all = meetings.filter { $0.allDay && $0.start <= day && $0.end > day }
         let timed = meetings.filter { !$0.allDay && $0.start >= day && $0.start < next }
-        return Array((all + timed).prefix(3))
+        return all + timed
     }
 
     func hasEnded(_ m: Meeting) -> Bool { m.end <= now }

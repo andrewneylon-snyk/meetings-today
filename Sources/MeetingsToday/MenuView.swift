@@ -54,11 +54,11 @@ struct MenuView: View {
                 Text("Tomorrow · \(headerFormat.string(from: store.tomorrowDate))")
                     .font(.subheadline.bold())
                     .padding(.horizontal, 10).padding(.bottom, 2)
-                if store.tomorrowFirstThree.isEmpty {
+                if store.tomorrowMeetings.isEmpty {
                     Text("Nothing scheduled").font(.callout)
                         .padding(.horizontal, 10).padding(.vertical, 2)
                 }
-                ForEach(store.tomorrowFirstThree) { m in
+                ForEach(store.tomorrowMeetings) { m in
                     if m.allDay { AllDayRow(meeting: m) } else { MeetingRow(meeting: m) }
                 }
             }
