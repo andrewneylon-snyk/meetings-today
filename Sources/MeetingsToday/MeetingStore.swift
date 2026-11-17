@@ -125,10 +125,27 @@ final class MeetingStore: ObservableObject {
     /// Text next to the menu bar icon; nil means "icon only".
     var barTitle: String? {
         guard let m = nextMeeting else { return nil }
-        let title = Self.shorten(m.title)
-        if m.start <= now { return "Now: \(title)" }
+        let title = Self.shorten(Self.cleanTitle(m.title), limit: 24)
+        if m.start <= now { return "● \(title)" }
         let mins = max(1, Int(ceil(m.start.timeIntervalSince(now) / 60)))
-        return "\(title) in \(Self.duration(mins))"
+        // Far away: just the start time. Close: the title and a countdown.
+        if mins > 30 { return "Next \(m.start.formatted(date: .omitted, time: .shortened))" }
+        return "\(title) · \(Self.duration(mins))"
+    }
+
+    /// Drops noise so the useful part of a title survives: "[External]" prefixes and "/ name" or "– subtitle" tails.
+    static func cleanTitle(_ s: String) -> String {
+        var t = s.trimmingCharacters(in: .whitespaces)
+        while t.hasPrefix("["), let close = t.firstIndex(of: "]") {
+            t = String(t[t.index(after: close)...]).trimmingCharacters(in: .whitespaces)
+        }
+        for sep in [" / ", " – ", " — ", " - "] {
+            if let r = t.range(of: sep) {
+                let head = String(t[..<r.lowerBound]).trimmingCharacters(in: .whitespaces)
+                if !head.isEmpty { t = head }
+            }
+        }
+        return t.isEmpty ? s : t
     }
 
     static func shorten(_ s: String, limit: Int = 18) -> String {
