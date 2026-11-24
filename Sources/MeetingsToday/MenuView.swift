@@ -71,6 +71,7 @@ struct MenuView: View {
         .foregroundStyle(Tone.normal)
         .padding(.vertical, 8)
         .frame(width: 520)
+        .fixedSize(horizontal: false, vertical: true)   // the content decides the window height, so it shrinks with it
         .shadow(color: .black.opacity(0.55), radius: 2, x: 0, y: 1)   // keeps text readable on bright wallpapers
         .background(glass ? AnyView(ZStack { DarkGlass(); Color(white: 0.1).opacity(0.04) }) : AnyView(Color(white: 0.16)))
         .clipShape(RoundedRectangle(cornerRadius: 12))
