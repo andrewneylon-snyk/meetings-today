@@ -39,3 +39,4 @@ secrets.*
 !Resources/*.png
 .idea/
 .vscode/
+.dccache
